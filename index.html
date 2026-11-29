@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Droply</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --bg:#06070d;
+  --s1:rgba(255,255,255,0.03);
+  --s2:rgba(255,255,255,0.055);
+  --b:rgba(255,255,255,0.08);
+  --bh:rgba(255,255,255,0.14);
+  --t1:#eeeef5;
+  --t2:#55576e;
+  --t3:#22232e;
+  --v:#a78bfa;
+  --v2:#7c3aed;
+  --c:#38bdf8;
+  --g:#34d399;
+  --am:#fbbf24;
+  --ro:#f87171;
+}
+
+html,body{
+  min-height:100%;
+  background:var(--bg);
+  color:var(--t1);
+  font-family:'Syne',sans-serif;
+  font-size:15px;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+
+/* noise */
+body::after{
+  content:'';position:fixed;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity:.025;pointer-events:none;z-index:9999;
+}
+
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;}
+
+/* ── LAYOUT ── */
+.page{
+  position:relative;z-index:1;
+  min-height:100vh;
+  max-width:520px;
+  margin:0 auto;
+  padding:env(safe-area-inset-top,0px) 20px env(safe-area-inset-bottom,0px);
+  display:flex;flex-direction:column;
+}
+
+/* ── NAV ── */
+nav{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:20px 0 0;
+  margin-bottom:52px;
+}
+.logo{display:flex;align-items:center;gap:9px;font-size:16px;font-weight:700;letter-spacing:-.02em;}
+.logo-icon{
+  width:32px;height:32px;border-radius:10px;
+  background:linear-gradient(135deg,var(--v2),var(--v));
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 4px 16px rgba(124,58,237,.35);
+}
+.logo-icon svg{filter:drop-shadow(0 1px 2px rgba(0,0,0,.3));}
+
+.badge{
+  display:flex;align-items:center;gap:6px;
+  font-family:'DM Mono',monospace;font-size:10px;
+  color:var(--t2);letter-spacing:.05em;
+  background:var(--s1);border:1px solid var(--b);
+  border-radius:100px;padding:5px 13px;
+}
+.dot{width:5px;height:5px;border-radius:50%;background:var(--g);box-shadow:0 0 8px var(--g);animation:blink 2.5s ease-in-out infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* ── HERO ── */
+.hero{margin-bottom:40px;}
+
+.eyebrow{
+  display:flex;align-items:center;gap:8px;
+  font-family:'DM Mono',monospace;font-size:10px;
+  color:var(--v);letter-spacing:.1em;margin-bottom:18px;
+}
+.eyebrow-line{width:24px;height:1px;background:var(--v);opacity:.5;}
+
+h1{
+  font-size:clamp(1.9rem,7vw,2.8rem);
+  font-weight:800;letter-spacing:-.03em;line-height:1.05;
+  margin-bottom:16px;
+}
+h1 span{display:block;}
+h1 .grad{
+  background:linear-gradient(110deg,var(--v),var(--c));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  background-size:200% auto;animation:sh 4s linear infinite;
+}
+@keyframes sh{to{background-position:200% center}}
+
+.sub{font-size:13.5px;color:var(--t2);line-height:1.65;font-weight:400;}
+
+/* ── INPUT CARD ── */
+.card{
+  background:var(--s1);
+  border:1px solid var(--b);
+  border-radius:18px;
+  padding:16px;
+  backdrop-filter:blur(24px);
+  -webkit-backdrop-filter:blur(24px);
+  margin-bottom:10px;
+  transition:border-color .25s,box-shadow .25s;
+}
+.card:focus-within{
+  border-color:rgba(167,139,250,.4);
+  box-shadow:0 0 0 4px rgba(167,139,250,.06),0 16px 48px rgba(124,58,237,.08);
+}
+
+.irow{display:flex;align-items:center;gap:10px;margin-bottom:14px;}
+.iwrap{
+  flex:1;min-width:0;
+  display:flex;align-items:center;gap:8px;
+  background:rgba(255,255,255,.025);
+  border:1px solid var(--b);border-radius:12px;
+  padding:0 12px;
+  transition:border-color .2s;
+}
+.iwrap:focus-within{border-color:rgba(167,139,250,.4);}
+.iico{color:var(--t3);flex-shrink:0;}
+input{
+  flex:1;min-width:0;background:none;border:none;outline:none;
+  color:var(--t1);font-family:'DM Mono',monospace;font-size:12px;
+  padding:13px 0;
+}
+input::placeholder{color:var(--t3);}
+
+.btn{
+  flex-shrink:0;
+  display:flex;align-items:center;gap:7px;
+  background:linear-gradient(135deg,var(--v2),var(--v));
+  border:none;border-radius:12px;padding:13px 18px;
+  color:#fff;font-family:'Syne',sans-serif;font-size:13px;font-weight:600;
+  cursor:pointer;white-space:nowrap;
+  transition:opacity .2s,transform .15s,box-shadow .2s;
+  box-shadow:0 4px 20px rgba(124,58,237,.4);
+}
+.btn:hover{opacity:.88;box-shadow:0 6px 28px rgba(124,58,237,.55);}
+.btn:active{transform:scale(.97);}
+.btn:disabled{opacity:.35;cursor:not-allowed;box-shadow:none;}
+.btn svg{transition:transform .2s;}
+.btn:hover svg{transform:translateX(2px);}
+
+.plats{display:flex;align-items:center;gap:0;flex-wrap:wrap;row-gap:4px;}
+.plat-lbl{font-size:10.5px;color:var(--t3);margin-right:10px;}
+.plat{font-family:'DM Mono',monospace;font-size:10.5px;color:var(--t2);}
+.plat+.plat::before{content:'·';margin:0 7px;color:var(--t3);}
+
+/* ── STATUS ── */
+.sbar{
+  display:none;align-items:center;gap:9px;
+  font-size:12px;padding:11px 15px;border-radius:11px;margin-top:10px;
+}
+.sbar.show{display:flex;}
+.sbar.ld{background:rgba(124,58,237,.07);border:1px solid rgba(124,58,237,.2);color:#c4b5fd;}
+.sbar.er{background:rgba(248,113,113,.07);border:1px solid rgba(248,113,113,.2);color:#fca5a5;}
+.ring{width:13px;height:13px;border-radius:50%;flex-shrink:0;border:1.5px solid rgba(196,181,253,.2);border-top-color:#c4b5fd;animation:spin .7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── RESULT ── */
+#res{display:none;flex-direction:column;gap:16px;margin-top:16px;}
+#res.show{display:flex;animation:up .45s cubic-bezier(.16,1,.3,1) both;}
+@keyframes up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+
+/* VIDEO CARD */
+.vcard{
+  display:flex;gap:14px;
+  background:var(--s1);border:1px solid var(--b);
+  border-radius:18px;padding:14px;
+  backdrop-filter:blur(20px);position:relative;overflow:hidden;
+}
+.vcard::before{
+  content:'';position:absolute;top:-40px;right:-40px;
+  width:150px;height:150px;
+  background:radial-gradient(circle,rgba(167,139,250,.05),transparent 70%);
+  pointer-events:none;
+}
+
+.vthumb{
+  flex-shrink:0;width:90px;height:120px;
+  border-radius:10px;overflow:hidden;
+  background:var(--s2);border:1px solid var(--b);
+  position:relative;
+}
+.vthumb img{width:100%;height:100%;object-fit:cover;display:block;}
+.vthumb-sh{position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.06) 0%,transparent 55%);}
+.vplat{
+  position:absolute;bottom:6px;left:6px;
+  font-family:'DM Mono',monospace;font-size:8px;font-weight:500;letter-spacing:.05em;
+  color:#fff;background:rgba(0,0,0,.55);backdrop-filter:blur(6px);
+  border-radius:4px;padding:2px 7px;
+}
+
+.vmeta{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;}
+.vtit{font-size:13px;font-weight:600;line-height:1.4;color:var(--t1);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;}
+.vauth{font-family:'DM Mono',monospace;font-size:11px;color:var(--v);}
+.vdur{
+  display:inline-flex;align-items:center;gap:5px;
+  font-family:'DM Mono',monospace;font-size:10px;color:var(--t2);
+  background:var(--s1);border:1px solid var(--b);
+  border-radius:5px;padding:3px 8px;width:fit-content;
+}
+
+/* DIVIDER */
+.div{display:flex;align-items:center;gap:12px;font-family:'DM Mono',monospace;font-size:10px;color:var(--t3);letter-spacing:.05em;}
+.div-line{flex:1;height:1px;background:var(--b);}
+
+/* ── OPTIONS ── */
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+
+.opt{
+  display:flex;flex-direction:column;gap:12px;
+  background:var(--s1);border:1px solid var(--b);
+  border-radius:16px;padding:16px;
+  cursor:pointer;text-align:left;color:var(--t1);
+  font-family:'Syne',sans-serif;
+  transition:background .2s,border-color .25s,transform .15s,box-shadow .25s;
+  position:relative;overflow:hidden;
+  backdrop-filter:blur(20px);
+}
+.opt::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.025),transparent);pointer-events:none;}
+.opt:disabled{opacity:.28;cursor:not-allowed;}
+.opt:not(:disabled):hover{transform:translateY(-2px);}
+.opt:not(:disabled):active{transform:scale(.975);}
+
+.opt.v:not(:disabled):hover{border-color:rgba(167,139,250,.4);box-shadow:0 10px 32px rgba(167,139,250,.1);}
+.opt.cy:not(:disabled):hover{border-color:rgba(56,189,248,.35);box-shadow:0 10px 32px rgba(56,189,248,.09);}
+.opt.gr:not(:disabled):hover{border-color:rgba(52,211,153,.35);box-shadow:0 10px 32px rgba(52,211,153,.09);}
+.opt.am:not(:disabled):hover{border-color:rgba(251,191,36,.35);box-shadow:0 10px 32px rgba(251,191,36,.09);}
+
+.opt-top{display:flex;align-items:center;justify-content:space-between;}
+.opt-ico{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;}
+.opt.v  .opt-ico{background:rgba(167,139,250,.14);color:var(--v);}
+.opt.cy .opt-ico{background:rgba(56,189,248,.12);color:var(--c);}
+.opt.gr .opt-ico{background:rgba(52,211,153,.12);color:var(--g);}
+.opt.am .opt-ico{background:rgba(251,191,36,.12);color:var(--am);}
+
+.opt-tag{font-family:'DM Mono',monospace;font-size:9px;font-weight:500;letter-spacing:.07em;padding:3px 8px;border-radius:4px;}
+.opt.v  .opt-tag{background:rgba(167,139,250,.12);color:var(--v);border:1px solid rgba(167,139,250,.18);}
+.opt.cy .opt-tag{background:rgba(56,189,248,.1);color:var(--c);border:1px solid rgba(56,189,248,.18);}
+.opt.gr .opt-tag{background:rgba(52,211,153,.1);color:var(--g);border:1px solid rgba(52,211,153,.18);}
+.opt.am .opt-tag{background:rgba(251,191,36,.1);color:var(--am);border:1px solid rgba(251,191,36,.18);}
+
+.opt-name{font-size:12.5px;font-weight:700;letter-spacing:-.01em;line-height:1.2;}
+.opt-desc{font-size:10px;color:var(--t2);font-family:'DM Mono',monospace;margin-top:2px;}
+
+.opt-arr{align-self:flex-end;color:var(--t3);transition:color .2s,transform .2s;}
+.opt:not(:disabled):hover .opt-arr{color:var(--t2);transform:translateX(3px);}
+
+/* DL BAR */
+.dlbar{
+  display:none;align-items:center;gap:9px;
+  font-size:12px;padding:11px 15px;border-radius:11px;
+  background:rgba(52,211,153,.06);border:1px solid rgba(52,211,153,.18);color:#6ee7b7;
+}
+.dlbar.show{display:flex;}
+.ring.g{border-color:rgba(110,231,183,.2);border-top-color:#6ee7b7;}
+
+/* ── FOOTER ── */
+footer{
+  margin-top:auto;padding:40px 0 24px;
+  display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:8px;
+}
+.ft-l{display:flex;align-items:center;gap:8px;}
+.ft-name{font-size:13px;font-weight:700;letter-spacing:-.01em;}
+.ft-v{font-family:'DM Mono',monospace;font-size:9px;color:var(--t3);letter-spacing:.04em;}
+.ft-r{font-family:'DM Mono',monospace;font-size:10px;color:var(--t3);}
+</style>
+</head>
+<body>
+
+<canvas id="cv"></canvas>
+
+<div class="page">
+
+  <!-- NAV -->
+  <nav>
+    <div class="logo">
+      <div class="logo-icon" style="background:none;box-shadow:none;padding:0;overflow:visible;">
+        <img src="data:image/png;base64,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" width="32" height="32" style="display:block;"/>
+      </div>
+      Droply
+    </div>
+    <div class="badge"><span class="dot"></span>ONLINE</div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="eyebrow">
+      <div class="eyebrow-line"></div>
+      MEDIA DOWNLOADER
+      <div class="eyebrow-line"></div>
+    </div>
+    <h1>
+      <span>Ekstrak URL,</span>
+      <span class="grad">apapun &amp; dimanapun.</span>
+    </h1>
+    <p class="sub">TikTok, Instagram, YouTube, Twitter — fetch video, strip watermark, grab thumbnail, extract audio.</p>
+  </section>
+
+  <!-- INPUT -->
+  <div class="card">
+    <div class="irow">
+      <div class="iwrap">
+        <svg class="iico" width="14" height="14" viewBox="0 0 14 14" fill="none">
+          <path d="M12 7C12 9.76142 9.76142 12 7 12C4.23858 12 2 9.76142 2 7C2 4.23858 4.23858 2 7 2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+          <path d="M10 2H12M12 2V4M12 2L9 5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <input id="url" type="text" placeholder="paste URL disini..." autocomplete="off" spellcheck="false"/>
+      </div>
+      <button class="btn" id="fbtn" onclick="doFetch()">
+        Fetch
+        <svg width="13" height="13" viewBox="0 0 13 13" fill="none">
+          <path d="M2 6.5H11M7.5 3L11 6.5L7.5 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </div>
+    <div class="plats">
+      <span class="plat-lbl">works with</span>
+      <span class="plat">TikTok</span>
+      <span class="plat">Instagram</span>
+      <span class="plat">YouTube</span>
+      <span class="plat">Twitter</span>
+      <span class="plat">Facebook</span>
+    </div>
+  </div>
+
+  <div class="sbar ld" id="sld"><div class="ring"></div><span id="stxt">Fetching...</span></div>
+  <div class="sbar er" id="ser">
+    <svg width="13" height="13" viewBox="0 0 13 13" fill="none" style="flex-shrink:0"><circle cx="6.5" cy="6.5" r="5.5" stroke="currentColor" stroke-width="1.2"/><path d="M6.5 4V6.5M6.5 9h.01" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+    <span id="etxt"></span>
+  </div>
+
+  <!-- RESULT -->
+  <div id="res">
+
+    <div class="vcard">
+      <div class="vthumb">
+        <img id="vimg" src="" alt=""/>
+        <div class="vthumb-sh"></div>
+        <div class="vplat" id="vplat">—</div>
+      </div>
+      <div class="vmeta">
+        <div class="vtit" id="vtit">—</div>
+        <div class="vauth" id="vauth">@—</div>
+        <div class="vdur" id="vdur">
+          <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="4" stroke="currentColor" stroke-width="1"/><path d="M5 2.5V5L6.5 6.5" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></svg>
+          —
+        </div>
+      </div>
+    </div>
+
+    <div class="div"><div class="div-line"></div>pilih mode<div class="div-line"></div></div>
+
+    <div class="opts">
+
+      <button class="opt v" id="o1" onclick="dl('nowm')" disabled>
+        <div class="opt-top">
+          <div class="opt-ico">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <path d="M8 1.5L14.5 5V11L8 14.5L1.5 11V5L8 1.5Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>
+              <path d="M5 8L7 10L11 6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <span class="opt-tag">MP4</span>
+        </div>
+        <div>
+          <div class="opt-name">Remove<br>Watermark</div>
+          <div class="opt-desc">clean · no logo</div>
+        </div>
+        <div class="opt-arr"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 6H10M7 3L10 6L7 9" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      </button>
+
+      <button class="opt cy" id="o2" onclick="dl('hd')" disabled>
+        <div class="opt-top">
+          <div class="opt-ico">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <rect x="1.5" y="3.5" width="13" height="9" rx="1.5" stroke="currentColor" stroke-width="1.3"/>
+              <path d="M4.5 10.5V5.5M4.5 8H7.5M7.5 5.5V10.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+              <path d="M10.5 5.5V10.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <span class="opt-tag">1080P</span>
+        </div>
+        <div>
+          <div class="opt-name">Remove WM<br>(HD)</div>
+          <div class="opt-desc">clean · ultra</div>
+        </div>
+        <div class="opt-arr"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 6H10M7 3L10 6L7 9" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      </button>
+
+      <button class="opt gr" id="o3" onclick="dl('thumb')" disabled>
+        <div class="opt-top">
+          <div class="opt-ico">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <rect x="1.5" y="2.5" width="13" height="11" rx="1.5" stroke="currentColor" stroke-width="1.3"/>
+              <circle cx="5.5" cy="6" r="1.3" stroke="currentColor" stroke-width="1.1"/>
+              <path d="M1.5 11L5 8L7.5 10.5L10 8.5L14.5 12.5" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <span class="opt-tag">JPG</span>
+        </div>
+        <div>
+          <div class="opt-name">Download<br>Thumbnail</div>
+          <div class="opt-desc">ambil gambar</div>
+        </div>
+        <div class="opt-arr"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 6H10M7 3L10 6L7 9" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      </button>
+
+      <button class="opt am" id="o4" onclick="dl('sound')" disabled>
+        <div class="opt-top">
+          <div class="opt-ico">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <path d="M6 4L11 2V12L6 10V4Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>
+              <path d="M6 5H3.5C2.9 5 2.5 5.4 2.5 6V10C2.5 10.6 2.9 11 3.5 11H6" stroke="currentColor" stroke-width="1.3"/>
+              <path d="M13 5.5C13.7 6.2 14 7.1 14 8C14 8.9 13.7 9.8 13 10.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <span class="opt-tag">MP3</span>
+        </div>
+        <div>
+          <div class="opt-name">Download<br>Sound</div>
+          <div class="opt-desc">audio only</div>
+        </div>
+        <div class="opt-arr"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 6H10M7 3L10 6L7 9" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      </button>
+
+    </div>
+
+    <div class="dlbar" id="dlbar"><div class="ring g"></div><span id="dltxt">Preparing...</span></div>
+
+  </div>
+
+  <footer>
+    <div class="ft-l">
+      <span class="ft-name">Droply</span>
+      <span class="ft-v">v1.0</span>
+    </div>
+    <span class="ft-r">built for /Cvold</span>
+  </footer>
+
+</div>
+
+<script>
+/* ── CANVAS BG ── */
+!function(){
+  const cv=document.getElementById('cv'),cx=cv.getContext('2d');
+  let W,H,pts=[];
+  function sz(){W=cv.width=innerWidth;H=cv.height=innerHeight;}
+  function Pt(){
+    this.x=Math.random()*W;this.y=Math.random()*H;
+    this.vx=(Math.random()-.5)*.12;this.vy=(Math.random()-.5)*.12;
+    this.r=Math.random()*1.1+.25;
+    this.h=[260,210,195,280][0|Math.random()*4];
+    this.p=Math.random();
+  }
+  function init(n){pts=[];for(let i=0;i<n;i++)pts.push(new Pt());}
+  function frame(){
+    cx.clearRect(0,0,W,H);
+    // grid
+    cx.strokeStyle='rgba(90,87,110,0.06)';cx.lineWidth=.5;
+    for(let x=0;x<W;x+=48){cx.beginPath();cx.moveTo(x,0);cx.lineTo(x,H);cx.stroke();}
+    for(let y=0;y<H;y+=48){cx.beginPath();cx.moveTo(0,y);cx.lineTo(W,y);cx.stroke();}
+    // orbs
+    [[W*.1,H*.15,270,160],[W*.9,H*.75,210,130],[W*.5,H*.45,255,90]].forEach(([x,y,h,r])=>{
+      const g=cx.createRadialGradient(x,y,0,x,y,r);
+      g.addColorStop(0,`hsla(${h},75%,65%,0.045)`);g.addColorStop(1,'transparent');
+      cx.fillStyle=g;cx.beginPath();cx.arc(x,y,r,0,Math.PI*2);cx.fill();
+    });
+    // dots
+    pts.forEach(p=>{
+      p.p+=.0022;
+      const a=Math.sin(p.p*Math.PI)*.4+.07;
+      cx.beginPath();cx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      cx.fillStyle=`hsla(${p.h},70%,70%,${a})`;cx.fill();
+      p.x+=p.vx;p.y+=p.vy;
+      if(p.x<-5||p.x>W+5||p.y<-5||p.y>H+5||p.p>1){Object.assign(p,new Pt());p.p=0;}
+    });
+    requestAnimationFrame(frame);
+  }
+  sz();init(70);frame();
+  addEventListener('resize',()=>{sz();init(70);});
+}();
+
+/* ── APP ── */
+let VD=null;
+const $=id=>document.getElementById(id);
+
+function plat(u){
+  if(/tiktok\.com/i.test(u))return'TikTok';
+  if(/instagram\.com/i.test(u))return'Instagram';
+  if(/youtu/i.test(u))return'YouTube';
+  if(/twitter\.com|x\.com/i.test(u))return'Twitter/X';
+  if(/facebook|fb\.watch/i.test(u))return'Facebook';
+  return'Unknown';
+}
+
+function showLd(t){$('sld').classList.add('show');$('ser').classList.remove('show');$('stxt').textContent=t;}
+function hideLd(){$('sld').classList.remove('show');}
+function showEr(t){hideLd();$('ser').classList.add('show');$('etxt').textContent=t;}
+function hideEr(){$('ser').classList.remove('show');}
+function setBtns(on){
+  ['o1','o2','o4'].forEach(id=>$(id).disabled=!on);
+  $('o3').disabled=!(on&&VD&&VD.thumb);
+}
+
+async function fetchTT(url){
+  const r=await fetch(`https://tikwm.com/api/?url=${encodeURIComponent(url)}&hd=1`);
+  if(!r.ok)throw new Error('API gagal');
+  const j=await r.json();
+  if(j.code!==0)throw new Error(j.msg||'Video tidak ditemukan');
+  const v=j.data;
+  return{
+    title:v.title||'TikTok Video',
+    author:'@'+(v.author?.unique_id||'unknown'),
+    thumb:v.cover||'',platform:'TikTok',
+    dur:v.duration?v.duration+'s':'—',
+    urls:{nowm:v.play||null,hd:v.hdplay||v.play||null,sound:v.music||null}
+  };
+}
+
+async function fetchGen(url){
+  const r=await fetch('https://api.cobalt.tools/api/json',{
+    method:'POST',
+    headers:{'Content-Type':'application/json','Accept':'application/json'},
+    body:JSON.stringify({url,vCodec:'h264',vQuality:'1080',aFormat:'mp3',isAudioOnly:false,disableMetadata:false})
+  });
+  if(!r.ok)throw new Error('Generic API gagal');
+  const d=await r.json();
+  if(d.status==='error')throw new Error(d.text||'Error server');
+  const dl=d.url||d.audio||null;
+  const p=plat(url);
+  return{title:'Video dari '+p,author:p,thumb:'',platform:p,dur:'—',urls:{nowm:dl,hd:dl,sound:d.audio||dl}};
+}
+
+function render(d){
+  $('vtit').textContent=d.title||'—';
+  $('vauth').textContent=d.author||'@—';
+  $('vplat').textContent=d.platform;
+  $('vdur').innerHTML=`<svg width="10" height="10" viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="4" stroke="currentColor" stroke-width="1"/><path d="M5 2.5V5L6.5 6.5" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></svg> ${d.dur||'—'}`;
+  const img=$('vimg');
+  if(d.thumb){img.src=d.thumb;img.style.display='block';}
+  else img.style.display='none';
+}
+
+async function doFetch(){
+  const url=$('url').value.trim();
+  if(!url){showEr('Paste URL dulu!');return;}
+  if(!url.startsWith('http')){showEr('URL harus http/https');return;}
+  hideEr();$('res').classList.remove('show');setBtns(false);$('fbtn').disabled=true;
+  showLd('Fetching dari '+plat(url)+'...');
+  try{
+    VD=plat(url)==='TikTok'?await fetchTT(url):await fetchGen(url);
+    render(VD);hideLd();setBtns(true);$('res').classList.add('show');
+  }catch(e){showEr(e.message||'Gagal fetch, coba URL lain');}
+  finally{$('fbtn').disabled=false;}
+}
+
+async function dl(type){
+  if(!VD)return;
+  const map={nowm:VD.urls.nowm,hd:VD.urls.hd,thumb:VD.thumb,sound:VD.urls.sound};
+  const ext={nowm:'mp4',hd:'mp4',thumb:'jpg',sound:'mp3'};
+  const lbl={nowm:'Downloading video...',hd:'Downloading HD...',thumb:'Downloading thumbnail...',sound:'Downloading audio...'};
+  const u=map[type];
+  if(!u){showEr('Link tidak tersedia');return;}
+  $('dltxt').textContent=lbl[type];$('dlbar').classList.add('show');
+  try{
+    const res=await fetch(u);
+    if(!res.ok)throw new Error();
+    const blob=await res.blob();
+    const bu=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=bu;a.download=`droply_${type}_${Date.now()}.${ext[type]}`;
+    document.body.appendChild(a);a.click();document.body.removeChild(a);
+    setTimeout(()=>URL.revokeObjectURL(bu),10000);
+    $('dltxt').textContent='Download selesai!';
+  }catch{
+    $('dltxt').textContent='Membuka di tab baru...';
+    window.open(u,'_blank','noopener,noreferrer');
+  }
+  setTimeout(()=>$('dlbar').classList.remove('show'),3500);
+}
+
+$('url').addEventListener('keydown',e=>{if(e.key==='Enter')doFetch();});
+</script>
+</body>
+</html>
