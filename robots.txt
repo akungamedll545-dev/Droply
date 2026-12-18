@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://droply-jet-nine.vercel.app/sitemap.xml
